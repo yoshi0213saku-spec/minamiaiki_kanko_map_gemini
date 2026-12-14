@@ -22,7 +22,7 @@
   header {
     background-color: var(--primary);
     color: #fff;
-    padding: 12px 16px;
+    padding: 10px 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -33,19 +33,22 @@
   }
   header h1 {
     margin: 0;
-    font-size: 1.15rem;
-    letter-spacing: 0.05em;
+    font-size: 1.05rem;
   }
-  .coord-toggle {
+  .header-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .tool-btn {
     background: rgba(255,255,255,0.2);
     border: 1px solid #fff;
     color: #fff;
-    padding: 5px 10px;
+    padding: 5px 8px;
     border-radius: 6px;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     cursor: pointer;
   }
-  .coord-toggle.active {
+  .tool-btn.active {
     background: #ffeb3b;
     color: #000;
     font-weight: bold;
@@ -57,10 +60,10 @@
   }
   .tab-btn {
     flex: 1;
-    padding: 12px 8px;
+    padding: 11px 6px;
     border: none;
     background: #e9efe9;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: bold;
     color: #444;
     cursor: pointer;
@@ -73,8 +76,8 @@
   .hint-bar {
     background: #fff8e1;
     color: #5d4037;
-    font-size: 0.85rem;
-    padding: 8px 12px;
+    font-size: 0.8rem;
+    padding: 6px 10px;
     text-align: center;
     border-bottom: 1px solid #ffe082;
   }
@@ -84,7 +87,7 @@
     color: #0f0;
     font-family: monospace;
     padding: 8px 12px;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     text-align: center;
   }
   .map-wrapper {
@@ -108,34 +111,44 @@
     height: auto;
     display: block;
   }
+  /* 地図の文字を隠さない小さな丸ピン */
   .pin {
     position: absolute;
     transform: translate(-50%, -50%);
-    background-color: rgba(217, 83, 79, 0.92);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: rgba(217, 83, 79, 0.88);
     color: #fff;
     border: 2px solid #fff;
-    border-radius: 20px;
-    padding: 4px 10px;
-    font-size: 0.78rem;
+    font-size: 0.7rem;
     font-weight: bold;
-    white-space: nowrap;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
     cursor: pointer;
     z-index: 10;
-    transition: transform 0.15s;
   }
-  .pin:hover, .pin:active {
-    transform: translate(-50%, -50%) scale(1.12);
-    background-color: #b52b27;
+  .pin.mountain {
+    background-color: rgba(46, 107, 62, 0.9);
   }
-  .pin.mountain { background-color: rgba(46, 107, 62, 0.92); }
+  .pin:active {
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+  .hide-pins .pin {
+    display: none;
+  }
+
+  /* スポット一覧ボタンエリア */
   .spot-list-section {
     max-width: 1000px;
-    margin: 16px auto;
+    margin: 14px auto;
     padding: 0 12px 40px;
   }
   .spot-list-section h2 {
-    font-size: 1.05rem;
+    font-size: 1rem;
     border-left: 4px solid var(--primary);
     padding-left: 8px;
     margin-bottom: 10px;
@@ -151,7 +164,7 @@
     border-radius: 8px;
     padding: 10px;
     text-align: left;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: bold;
     color: var(--primary);
     cursor: pointer;
@@ -159,11 +172,13 @@
   }
   .spot-card-btn span {
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: #666;
     font-weight: normal;
     margin-top: 3px;
   }
+
+  /* 詳細モーダル */
   .modal-overlay {
     display: none;
     position: fixed;
@@ -200,14 +215,14 @@
   }
   .modal-title {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     color: var(--primary);
   }
   .modal-tag {
     display: inline-block;
     background: #e8f5e9;
     color: var(--primary);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     padding: 2px 8px;
     border-radius: 4px;
     margin-top: 4px;
@@ -223,7 +238,7 @@
     cursor: pointer;
   }
   .modal-body {
-    font-size: 1rem;
+    font-size: 0.98rem;
     line-height: 1.65;
   }
   .notice-box {
@@ -231,7 +246,7 @@
     border-left: 4px solid #ff9800;
     padding: 10px 12px;
     margin-top: 12px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: #e65100;
   }
 </style>
@@ -239,41 +254,46 @@
 <body>
 
 <header>
-  <h1>南相木マップ（デジタル版）</h1>
-  <button class="coord-toggle" id="coordBtn" onclick="toggleCoordMode()">座標確認 OFF</button>
+  <h1>南相木マップ</h1>
+  <div class="header-btns">
+    <button class="tool-btn active" id="pinToggleBtn" onclick="togglePins()">ピン表示 ON</button>
+    <button class="tool-btn" id="coordBtn" onclick="toggleCoordMode()">座標</button>
+  </div>
 </header>
 
 <div class="tabs">
-  <button class="tab-btn active" onclick="switchMap('all', this)">① 村内全体・登山マップ</button>
-  <button class="tab-btn" onclick="switchMap('dam', this)">② 南相木ダム・奥三川湖</button>
+  <button class="tab-btn active" onclick="switchMap('all', this)">① 村内全体・登山</button>
+  <button class="tab-btn" onclick="switchMap('dam', this)">② ダム・奥三川湖</button>
 </div>
 
 <div class="hint-bar">
-  ピンチ操作で拡大できます。赤いピンをタップすると詳細が表示されます。
+  指2本で拡大できます。丸ピン（●）または下のボタンで詳細を表示します。
 </div>
-<div id="coord-display">地図上をタップすると座標（top / left）が表示されます</div>
+<div id="coord-display">地図上をタップすると座標が表示されます</div>
 
-<div class="map-wrapper">
+<div class="map-wrapper" id="mapWrapper">
+  <!-- 1枚目：村内全体マップ（map_dam.jpegに保存されている全体図を読み込み） -->
   <div id="map-all" class="map-view active" onclick="recordCoord(event, this)">
-    <img src="map_all.jpeg" onerror="this.onerror=null; this.src='map_all.jpg';" alt="南相木マップ全体">
-    <button class="pin" style="top: 25%; left: 37%;" onclick="openSpot(event, 'omika')">おみかの滝</button>
-    <button class="pin" style="top: 31%; left: 49%;" onclick="openSpot(event, 'chigabuchi')">千ヶ淵の滝</button>
-    <button class="pin" style="top: 41%; left: 45%;" onclick="openSpot(event, 'tateiwa')">立岩・立岩湖</button>
-    <button class="pin" style="top: 49%; left: 50%;" onclick="openSpot(event, 'takimi')">滝見の湯</button>
-    <button class="pin" style="top: 53%; left: 47%;" onclick="openSpot(event, 'inukoro')">犬ころの滝</button>
-    <button class="pin mountain" style="top: 29%; left: 66%;" onclick="openSpot(event, 'ogura')">御座山 (2112m)</button>
-    <button class="pin mountain" style="top: 76%; left: 52%;" onclick="openSpot(event, 'tengu')">天狗山・男山</button>
-    <button class="pin" style="top: 63%; left: 79%;" onclick="openSpot(event, 'dam_main')">南相木ダム</button>
+    <img src="map_dam.jpeg" alt="南相木マップ全体">
+    <button class="pin" style="top: 34.5%; left: 43.2%;" title="おみかの滝" onclick="openSpot(event, 'omika')">1</button>
+    <button class="pin" style="top: 38.5%; left: 50.8%;" title="千ヶ淵の滝" onclick="openSpot(event, 'chigabuchi')">2</button>
+    <button class="pin" style="top: 44.5%; left: 47.2%;" title="立岩・立岩湖" onclick="openSpot(event, 'tateiwa')">3</button>
+    <button class="pin" style="top: 52.0%; left: 51.8%;" title="滝見の湯" onclick="openSpot(event, 'takimi')">4</button>
+    <button class="pin" style="top: 55.5%; left: 51.5%;" title="犬ころの滝" onclick="openSpot(event, 'inukoro')">5</button>
+    <button class="pin mountain" style="top: 33.5%; left: 65.0%;" title="御座山" onclick="openSpot(event, 'ogura')">山</button>
+    <button class="pin mountain" style="top: 79.0%; left: 55.5%;" title="天狗山・男山" onclick="openSpot(event, 'tengu')">山</button>
+    <button class="pin" style="top: 61.5%; left: 82.0%;" title="南相木ダム" onclick="openSpot(event, 'dam_main')">6</button>
   </div>
 
+  <!-- 2枚目：南相木ダム・奥三川湖マップ（map_all.jpegに保存されているダム図を読み込み） -->
   <div id="map-dam" class="map-view" onclick="recordCoord(event, this)">
-    <img src="map_dam.jpeg" onerror="this.onerror=null; this.src='map_dam.jpg';" alt="南相木ダム〜奥三川湖">
-    <button class="pin" style="top: 62%; left: 53%;" onclick="openSpot(event, 'dam_detail')">南相木ダム (1532m)</button>
-    <button class="pin" style="top: 58%; left: 34%;" onclick="openSpot(event, 'okumikawa')">奥三川湖</button>
-    <button class="pin" style="top: 54%; left: 60%;" onclick="openSpot(event, 'uzumaku')">ウズマクヒロバ</button>
-    <button class="pin" style="top: 64%; left: 45%;" onclick="openSpot(event, 'tenku')">天空の石広場</button>
-    <button class="pin" style="top: 47%; left: 49%;" onclick="openSpot(event, 'tamaki')">環の広場</button>
-    <button class="pin" style="top: 65%; left: 16%;" onclick="openSpot(event, 'hyakunen')">百年の森広場</button>
+    <img src="map_all.jpeg" alt="南相木ダム〜奥三川湖">
+    <button class="pin" style="top: 65.0%; left: 52.5%;" title="南相木ダム" onclick="openSpot(event, 'dam_detail')">1</button>
+    <button class="pin" style="top: 60.5%; left: 35.0%;" title="奥三川湖" onclick="openSpot(event, 'okumikawa')">2</button>
+    <button class="pin" style="top: 64.5%; left: 61.0%;" title="ウズマクヒロバ" onclick="openSpot(event, 'uzumaku')">3</button>
+    <button class="pin" style="top: 67.5%; left: 45.5%;" title="天空の石広場" onclick="openSpot(event, 'tenku')">4</button>
+    <button class="pin" style="top: 52.5%; left: 50.0%;" title="環の広場" onclick="openSpot(event, 'tamaki')">5</button>
+    <button class="pin" style="top: 67.0%; left: 19.5%;" title="百年の森広場" onclick="openSpot(event, 'hyakunen')">6</button>
   </div>
 </div>
 
@@ -298,27 +318,27 @@
 <script>
   const spots = {
     omika: {
-      title: "おみかの滝・民俗資料館",
+      title: "① おみかの滝・民俗資料館",
       tag: "滝・歴史",
       body: "南相木村役場や諏訪神社の近くに位置する名瀑です。周辺には民俗資料館もあります。"
     },
     chigabuchi: {
-      title: "千ヶ淵の滝",
+      title: "② 千ヶ淵の滝",
       tag: "滝",
       body: "南相木川沿いに位置する美しい滝です。"
     },
     tateiwa: {
-      title: "立岩・立岩の滝・立岩湖",
+      title: "③ 立岩・立岩の滝・立岩湖",
       tag: "景勝地",
       body: "切り立つ巨岩「立岩」と、その麓に広がる静かな湖面「立岩湖」、そして立岩の滝が見どころです。"
     },
     takimi: {
-      title: "南相木温泉 滝見の湯",
+      title: "④ 南相木温泉 滝見の湯",
       tag: "温泉・休憩",
       body: "犬ころの滝を望む村営の温泉施設です。ここから南相木ダムまでは車で約20分（12km）です。"
     },
     inukoro: {
-      title: "犬ころの滝",
+      title: "⑤ 犬ころの滝",
       tag: "滝",
       body: "滝見の湯のすぐ近くに流れ落ちる迫力ある滝です。"
     },
@@ -334,9 +354,9 @@
       notice: "立原高原周辺および林道は冬期間通行止となります。"
     },
     dam_main: {
-      title: "南相木ダム（標高1532m）",
+      title: "⑥ 南相木ダム（標高1532m）",
       tag: "ダム・景勝地",
-      body: "大規模なダムとしては日本一標高の高い場所にあるロックフィルダムです。上の「② 南相木ダム・奥三川湖」タブで詳細マップを見ることができます。",
+      body: "大規模なダムとしては日本一標高の高い場所にあるロックフィルダムです。上の「② ダム・奥三川湖」タブで詳細マップを見ることができます。",
       notice: "冬期間（12〜4月）は通行止となります。"
     },
     dam_detail: {
@@ -374,6 +394,7 @@
   };
 
   let coordMode = false;
+  let pinsVisible = true;
 
   const grid = document.getElementById("spotGrid");
   Object.keys(spots).forEach(key => {
@@ -392,11 +413,19 @@
     document.getElementById("map-" + type).classList.add("active");
   }
 
+  function togglePins() {
+    pinsVisible = !pinsVisible;
+    const btn = document.getElementById("pinToggleBtn");
+    const wrapper = document.getElementById("mapWrapper");
+    btn.textContent = pinsVisible ? "ピン表示 ON" : "ピン表示 OFF";
+    btn.classList.toggle("active", pinsVisible);
+    wrapper.classList.toggle("hide-pins", !pinsVisible);
+  }
+
   function toggleCoordMode() {
     coordMode = !coordMode;
     const btn = document.getElementById("coordBtn");
     const disp = document.getElementById("coord-display");
-    btn.textContent = coordMode ? "座標確認 ON" : "座標確認 OFF";
     btn.classList.toggle("active", coordMode);
     disp.style.display = coordMode ? "block" : "none";
   }
